@@ -1,7 +1,7 @@
 // Pád: tělo jako soustava kloubů (Verlet), pak vstávání, chůze k lyžím, zacvaknutí a zvednutí holí
 import * as THREE from 'three';
-import {W,V,clamp,lerp,sstep,height,normal,near} from'./env.js?v=16';
-import {at} from'./props.js?v=16';
+import {W,V,clamp,lerp,sstep,height,normal,near} from'./env.js?v=17';
+import {at} from'./props.js?v=17';
 const HD=0,SL=1,EL=2,WL=3,SR=4,ER=5,WR=6,HL=7,KL=8,AL=9,TL=10,HR=11,KR=12,AR=13,TR=14,N=15;
 const RAD=[.14,.10,.06,.06,.10,.06,.06,.13,.08,.085,.05,.13,.08,.085,.05];
 const MASS=[.8,1.6,.6,.4,1.6,.6,.4,2,1,.8,.5,2,1,.8,.5];

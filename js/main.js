@@ -3,16 +3,16 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=16';
-import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=16';
-import {props,gates,at,head} from'./props.js?v=16';
-import {fence,FEN0,FEN1} from'./crowd.js?v=16';
-import {Sound} from'./sound.js?v=16';
-import {Fall} from'./fall.js?v=16';
-import {life} from'./life.js?v=16';
-import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=16';
-import {Multi} from'./multi.js?v=16';
-import {mobile} from'./mobile.js?v=16';
+import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=17';
+import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=17';
+import {props,gates,at,head} from'./props.js?v=17';
+import {fence,FEN0,FEN1} from'./crowd.js?v=17';
+import {Sound} from'./sound.js?v=17';
+import {Fall} from'./fall.js?v=17';
+import {life} from'./life.js?v=17';
+import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=17';
+import {Multi} from'./multi.js?v=17';
+import {mobile} from'./mobile.js?v=17';
 const $=i=>document.getElementById(i),TEST=location.search.includes('test');
 const store={get(k,d){try{return JSON.parse(localStorage['hrot_'+k])??d}catch{return d}},set(k,v){try{localStorage['hrot_'+k]=JSON.stringify(v)}catch{}}};
 let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'})}catch(e){$('lt').textContent='Tento prohlížeč neumí 3D grafiku (WebGL 2). Zkuste aktuální Chrome nebo Safari.';throw e}R.shadowMap.enabled=true;R.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
@@ -222,7 +222,7 @@ function openReplay(){if(G.mode=='replay'){RP.t=1e9;return}if(!['run','fin'].inc
 function endReplay(){$('rep').hidden=true;G.mode=RP.back;camInit=1;if(G.crash&&FL.ph&&FL.snap)FL.up(0);if(G.mode=='fin'&&G.res&&G.fin>2.4)results();$('hud').hidden=false;if(G.mode=='run')pause(true);acc=0}
 function tick(dt){G.t+=dt;if(G.mode=='replay'){flash=wet=0;fin.uniforms.uF.value=fin.uniforms.uW.value=0;updFx(dt*.45);if(!RP.step(dt,cam,emit))endReplay();else world(dt*.45);snd.upd({vel:V(),lean:0,brake:0,gr:false},G,dt);return}const sl=G.crash>0&&G.crash<.42?.32:1;slow+=(sl-slow)*.3;dt*=slow;flash*=Math.exp(-dt*5);wet=Math.max(0,wet-dt*.22);fin.uniforms.uF.value=flash;fin.uniforms.uW.value=wet;acc=Math.min(acc+dt,.12);while(acc>=1/120){step(1/120);acc-=1/120}updNpc(dt);updFx(dt);if(G.mode!='map')visual(dt);else mapCam();if(G.mode=='run'||G.mode=='fin'){RP.rec(me,P,dt);if(G.mode=='run'){P.crash=G.crash;GH.record(G.time,P);if(!GH.key&&-P.pos.z>(G.race?0:210))GH.sel(rk()||'free'+G.pi);PG.ev({top:G.top,powder:G.powder,near:G.near})}}GH.upd(G.time,GH.d&&!G.tele&&(G.mode=='run'||G.mode=='fin')&&G.camMode!=9,(g,y)=>orient(g,y,normal(g.position.x,g.position.z,1.5,tn)));world(dt);if(G.mode!='menu'&&G.mode!='map')hud();TC.upd();{W.updCrowd(G.t,dt,P.pos,cam.position,G.fin,G.mode=='run'||G.mode=='fin');const cp=cam.position,cr=(pi)=>clamp(1-Math.hypot(cp.x-pc(pi,2425),cp.z+2425)/150,0,1),dl=Math.abs(cp.x-185),cd=cp.distanceTo(W.cat.g.position),rx=(x,z)=>{const a=x-cp.x,b=z-cp.z,d=Math.hypot(a,b)||1,e=cam.matrixWorld.elements;return(a*e[0]+b*e[2])/d*.7};snd.upd(P,G,dt,{pf:P.pf||0,snow,crowd:W.crNear*(G.fin?1:.8),bells:W.crNear*(G.pi==3?.9:.4)+(G.race==2?.25*clamp(1+P.pos.z/160,0,1):0),lift:clamp(1-dl/55,0,1)**2,liftP:rx(185,cp.z-12),eng:clamp(1-cd/75,0,1)**1.6,engP:rx(W.cat.g.position.x,W.cat.g.position.z)})}}
 function draw(){R.info.reset();comp.render()}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(G.pause)return;tick(dt);draw();
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.12,(t-last)/1000||.016);last=t;if(G.pause)return;tick(dt);draw();
   if(q=='auto'&&(TOUCH||document.hasFocus())&&G.mode!='map'){fa+=dt;if(++fn==90){const ms=fa/90*1000;if(TOUCH){if(ms>24&&resize.auto>.8){resize.auto=Math.max(.8,resize.auto-.15);resize()}else if(ms<17.4&&resize.auto<Math.min(devicePixelRatio,1.8)&&(resize.lock=(resize.lock||0)+1)<4){resize.auto+=.12;resize()}}else if(ms>20.5){const Q=W.terU.uQ;if(resize.auto>.86||Q.value<.5&&resize.auto>.6){resize.auto=Math.max(.6,resize.auto-.12);resize()}else if(Q.value>.5)Q.value=.45}else if(ms<17.2&&resize.auto<Math.min(devicePixelRatio,1.5)&&!resize.lock){resize.lock=1;resize.auto+=.1;resize()}fa=fn=0}}}
 function menu(){if(G.mode!='menu'&&G.pts&&!G.res)PG.add(G.pts/10);G.mode='menu';G.pause=false;$('menu').hidden=false;$('res').hidden=$('hud').hidden=$('pause').hidden=true;GT.G.visible=false;reset();npc.forEach((n,i)=>{n.k.g.visible=true;n.s=60+i*170});for(const[k,i]of[['free0','bf'],['gs','bg'],['dh','bd']])$(i).textContent=G.best[k]?fmt(G.best[k]):''}
 let TC={upd(){}},MP=null;

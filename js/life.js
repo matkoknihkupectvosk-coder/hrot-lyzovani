@@ -1,9 +1,9 @@
 // Život v areálu: lidé na lanovce, rolba s majákem, světla pro večerní lyžování
 import * as THREE from 'three';
-import {LITE,W,V,std,height,normal,pw,near,rng,clamp,fogU} from'./env.js?v=16';
-import {kit,seatGeo,riderMat} from'./skier.js?v=16';
-import {at,head} from'./props.js?v=16';
-import {orientQ} from'./fall.js?v=16';
+import {LITE,W,V,std,height,normal,pw,near,rng,clamp,fogU} from'./env.js?v=17';
+import {kit,seatGeo,riderMat} from'./skier.js?v=17';
+import {at,head} from'./props.js?v=17';
+import {orientQ} from'./fall.js?v=17';
 export const LAMP=60;
 export function life(scene){
   // --- lidé na sedačkách ---
