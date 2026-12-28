@@ -1,8 +1,8 @@
 // Cílové prostory a diváci: fandící dav (instance s vlastním oblečením), tribuny, stany, vlajky, tabule s časem
 import * as THREE from 'three';
-import {LITE,W,V,std,height,pw,rng,clamp} from'./env.js?v=17';
-import {kit,Skier,bake,crowdMat,FITS} from'./skier.js?v=17';
-import {at,head} from'./props.js?v=17';
+import {LITE,W,V,std,height,pw,rng,clamp} from'./env.js?v=18';
+import {kit,Skier,bake,crowdMat,FITS} from'./skier.js?v=18';
+import {at,head} from'./props.js?v=18';
 const CAP=[24,24,24,19,12.5,22];
 export const FEN0=2322,FEN1=2478;
 export const fence=(i,s)=>Math.min(pw(i,s)-1,CAP[i]);

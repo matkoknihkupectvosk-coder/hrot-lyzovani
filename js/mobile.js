@@ -1,5 +1,5 @@
 // Dotykové ovládání: levý palec zatáčí, pravý má skok, sjezdový postoj a brzdu
-import {TOUCH,VP,vxy} from'./env.js?v=17';
+import {TOUCH,VP,vxy} from'./env.js?v=18';
 const $=i=>document.getElementById(i);
 // Zvětšení: celá obrazovka tam, kde ji prohlížeč umí, jinak (iPhone) otočený obraz při zamčeném telefonu na výšku
 function enlarge({resize,store,pause}){

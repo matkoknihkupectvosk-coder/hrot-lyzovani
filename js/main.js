@@ -3,16 +3,16 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=17';
-import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=17';
-import {props,gates,at,head} from'./props.js?v=17';
-import {fence,FEN0,FEN1} from'./crowd.js?v=17';
-import {Sound} from'./sound.js?v=17';
-import {Fall} from'./fall.js?v=17';
-import {life} from'./life.js?v=17';
-import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=17';
-import {Multi} from'./multi.js?v=17';
-import {mobile} from'./mobile.js?v=17';
+import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=18';
+import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=18';
+import {props,gates,at,head} from'./props.js?v=18';
+import {fence,FEN0,FEN1} from'./crowd.js?v=18';
+import {Sound} from'./sound.js?v=18';
+import {Fall} from'./fall.js?v=18';
+import {life} from'./life.js?v=18';
+import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=18';
+import {Multi} from'./multi.js?v=18';
+import {mobile} from'./mobile.js?v=18';
 const $=i=>document.getElementById(i),TEST=location.search.includes('test');
 const store={get(k,d){try{return JSON.parse(localStorage['hrot_'+k])??d}catch{return d}},set(k,v){try{localStorage['hrot_'+k]=JSON.stringify(v)}catch{}}};
 let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'})}catch(e){$('lt').textContent='Tento prohlížeč neumí 3D grafiku (WebGL 2). Zkuste aktuální Chrome nebo Safari.';throw e}R.shadowMap.enabled=true;R.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
@@ -239,7 +239,7 @@ async function boot(){viewport();try{
   fitsUi();const dlg=(id,on)=>{$(id).hidden=!on;$('menu').inert=on};$('bt').onclick=()=>{PG.tasks(G.best);dlg('tasks',1)};$('bs').onclick=()=>{PG.shop();dlg('shop',1)};$('tx').onclick=()=>dlg('tasks',0);$('sx').onclick=()=>dlg('shop',0);$('rv').onclick=e=>{e.currentTarget.blur();openReplay()};$('pv').onclick=openReplay;
   $('d').value=tod;$('d').onchange=e=>{tod=+e.target.value;camInit=1;store.set('tod',tod);weather()};
   $('q').value=q;$('q').onchange=e=>{q=e.target.value;store.set('q',q);resize()};$('w').value=snow;$('w').onchange=e=>{snow=+e.target.value;store.set('snow',snow);weather()};
-  MP=new Multi({G,P,scene,store,start,toast,orient,emit,weather:()=>weather(),place(l){const p=at(6,l,G.sp||0);P.pos.copy(p);camP.copy(p).add(V(0,2.5,7));camInit=1}});MP.draw();
+  MP=new Multi({G,P,scene,store,start,toast,orient,emit,weather:()=>weather(),prep(){if(G.mode=='map')leaveMap();if(G.mode=='replay')endReplay();for(const i of['tasks','shop','res','pause'])$(i).hidden=true;const h=$('bigh');if(h)h.hidden=true;$('menu').inert=false;for(const k in K)K[k]=0;TC.release?.();if(snd.c)snd.mute(false)},place(l){const p=at(6,l,G.sp||0);P.pos.copy(p);camP.copy(p).add(V(0,2.5,7));camInit=1}});MP.draw();
   TC=mobile({K,G,P,pause,resize,openReplay,camera(){G.camMode=(G.camMode+1)%3;camInit=1},store});R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('lt').textContent='Telefonu došla paměť pro grafiku. Obnovte stránku a zvolte nízkou kvalitu.';$('load').hidden=false});
   $('load').hidden=true;if(TEST)window.__g={MP,get gl(){return GT.list},FL,GH,PG,RP,openReplay,endReplay,snd,fin,setTod(t){tod=t;weather()},land,world,crash,V,height,G,P,K,R,W,cam,me,npc,tick,draw,start,menu,step,reset,at,head,scene,setSnow(s){snow=s;weather()},setCam(){camInit=1}};else requestAnimationFrame(loop)
  }catch(e){console.error(e);$('lt').textContent='Hru se nepodařilo načíst: '+e.message}}
