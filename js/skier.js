@@ -1,7 +1,7 @@
 // Lyžař: skinovaný model, vázání, lyže, hole, procedurální animace (IK)
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LITE,W,V,std,clamp,lerp} from'./env.js?v=15';
+import {LITE,W,V,std,clamp,lerp} from'./env.js?v=16';
 const B=['hip','chest','head','uaL','faL','haL','uaR','faR','haR','thL','shL','ftL','thR','shR','ftR'];
 const M4=THREE.Matrix4,_m=new M4(),_x=V(),_y=V(),_z=V();
 function basis(d,h,q){_y.copy(d).normalize();_z.copy(h).addScaledVector(_y,-h.dot(_y)).normalize();_x.crossVectors(_y,_z);return q.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}

@@ -3,19 +3,19 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=15';
-import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=15';
-import {props,gates,at,head} from'./props.js?v=15';
-import {fence,FEN0,FEN1} from'./crowd.js?v=15';
-import {Sound} from'./sound.js?v=15';
-import {Fall} from'./fall.js?v=15';
-import {life} from'./life.js?v=15';
-import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=15';
-import {Multi} from'./multi.js?v=15';
-import {mobile} from'./mobile.js?v=15';
+import {VP,viewport,vxy,TOUCH,LITE,W,V,load,sky,terrain,trees,height,normal,px,hw,pc,pw,near,tb,NP,PW,PH,X0,Z0,PIS,clamp,lerp,sstep,fogU} from'./env.js?v=16';
+import {Skier,initSkier,FITS,SKIS,NFIT} from'./skier.js?v=16';
+import {props,gates,at,head} from'./props.js?v=16';
+import {fence,FEN0,FEN1} from'./crowd.js?v=16';
+import {Sound} from'./sound.js?v=16';
+import {Fall} from'./fall.js?v=16';
+import {life} from'./life.js?v=16';
+import {Prog,Ghost,Replay,medal,MN,MC} from'./game.js?v=16';
+import {Multi} from'./multi.js?v=16';
+import {mobile} from'./mobile.js?v=16';
 const $=i=>document.getElementById(i),TEST=location.search.includes('test');
 const store={get(k,d){try{return JSON.parse(localStorage['hrot_'+k])??d}catch{return d}},set(k,v){try{localStorage['hrot_'+k]=JSON.stringify(v)}catch{}}};
-const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
+let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'})}catch(e){$('lt').textContent='Tento prohlížeč neumí 3D grafiku (WebGL 2). Zkuste aktuální Chrome nebo Safari.';throw e}R.shadowMap.enabled=true;R.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.12,14000);
 let q=store.get('q','auto'),dpr=1,snow=store.get('snow',0),tod=store.get('tod',0);let FL,PG,GH;const RP=new Replay();
 let comp,bloom,fin;
@@ -229,7 +229,7 @@ let TC={upd(){}},MP=null;
 function pause(p){if(G.mode!='run'&&G.mode!='count')return;if(p){for(const k in K)K[k]=0;TC.release?.()}G.pause=p;$('pause').hidden=!p;snd.mute(p)}
 function fitsUi(){const c=store.get('fit',0);$('fits').replaceChildren(...FITS.map((f,i)=>{if(i>=NFIT&&!PG.own.has('f'+i))return null;const b=document.createElement('button');b.style.background=`linear-gradient(135deg,${f[0]} 0 58%,${f[1]} 58%)`;b.ariaLabel='Kombinéza '+(i+1);b.ariaPressed=i==c;b.onclick=()=>{me.fit(i);store.set('fit',i);fitsUi()};return b}).filter(Boolean))}
 async function boot(){viewport();try{
-  await load(p=>$('lb').style.transform=`scaleX(${p*.7})`);await document.fonts?.ready;const y=()=>new Promise(r=>setTimeout(r,20)),pr=p=>{$('lb').style.transform=`scaleX(${p})`;return y()};
+  await load(p=>$('lb').style.transform=`scaleX(${p*.7})`);$('lt').textContent='Rolba upravuje sjezdovku…';await document.fonts?.ready;const y=()=>new Promise(r=>setTimeout(r,20)),pr=p=>{$('lb').style.transform=`scaleX(${p})`;return y()};
   sky(scene,R);await pr(.75);terrain(scene);await pr(.82);trees(scene,R);await pr(.9);initSkier();me=new Skier(store.get('fit',0));me.mesh.castShadow=false;{const s=me.shadowMesh();me.g.add(s)}scene.add(me.g);props(scene);GTs=[gates(scene,0),gates(scene,3)];GT=GTs[0];await pr(.92);life(scene);FL=new Fall(me,scene,FXp);GH=new Ghost(scene,store);PG=new Prog(store,{toast,coin:()=>snd.coin(),fmt,ski:i=>me.skis(i),fitNow:()=>store.get('fit',0),fit:i=>{me.fit(i);store.set('fit',i);fitsUi()}});me.skis(PG.ski);await pr(.96);
   for(let i=0;i<(LITE?3:5);i++){const k=new Skier(i+1,LITE?'xs':true);scene.add(k.g);npc.push({pi:[0,1,2,5,0][i],k,s:60+i*170,t:i*3,off:V(),F:new Fall(k,scene,{thump(v,p){for(let i=0;i<v*25;i++)emit(p.x,p.y-.2,p.z,(Math.random()-.5)*5,1+Math.random()*3,(Math.random()-.5)*5,.03,.9,0);if(p.distanceTo(P.pos)<25)snd.hit(v*.3)},slide(p,v){if(Math.random()<.4)emit(p.x,p.y,p.z,v.x*.3,1.5,v.z*.3,.25,.3,1)},dust(){},brush(){},stepS(){},click(){}}),v:9+i*1.3,w:.75+i*.07,o:(i%3-1)*3})}
   mkComposer();initFx();{const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(W.lm.image,0,0);W.lmd=x.getImageData(0,0,PW,PH).data}snd=new Sound();resize();weather();menu();addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));

@@ -21,7 +21,7 @@ export class NetRoom{
   peer(id){let o=this.m.get(id);if(!o){if(this.m.size>=12)return null;o={id,p:{},seen:now(),try:0,t0:-1e9,view:null};this.m.set(id,o);if(!this.nop2p&&this.id<id)this.call(o)}return o}
   got(o,q){o.p={...o.p,...q};o.view=null;o.seen=now()}
   rx(d){if(!d||typeof d.f!='string'||d.f.length>40||d.f==this.id)return;if(d.k=='bye'){this.m.get(d.f)?.pc?.close();this.m.delete(d.f);return}if(d.k=='sig'){if(d.to==this.id){const o=this.peer(d.f);if(o)this.signal(o,d.d)}return}
-    const o=this.peer(d.f);if(!o)return;if(d.k=='hi'&&d.p&&typeof d.p=='object'){delete d.p.s;this.got(o,d.p);if(d.ask)this.hello()}else if(d.k=='s'&&!o.open&&Array.isArray(d.s)){o.slow=(o.slow||300)*.8+Math.min(1500,now()-(o.ls||now()-300))*.2;o.ls=now();this.got(o,{s:d.s})}}
+    const o=this.peer(d.f);if(!o)return;if(d.k=='hi'&&d.p&&typeof d.p=='object'){delete d.p.s;this.got(o,d.p);if(d.ask)this.hello()}else if(d.k=='s'&&!o.open&&Array.isArray(d.s)){this.got(o,{s:d.s})}}
   // --- přímé spojení ---
   mk(o){o.pc?.close();const c=o.pc=new RTCPeerConnection({iceServers:ICE});o.open=false;o.t0=now();o.try++;c.onconnectionstatechange=()=>{if(c===o.pc&&['failed','closed'].includes(c.connectionState))o.open=false};return c}
   wire(o,ch){o.ch=ch;ch.onopen=()=>{if(o.ch===ch){o.open=true;ch.send(JSON.stringify(this.p))}};ch.onclose=()=>{if(o.ch===ch){o.open=false;o.try=Math.min(o.try,2)}};ch.onmessage=e=>{if(typeof e.data!='string'||e.data.length>4096)return;try{const q=JSON.parse(e.data);if(q&&typeof q=='object')this.got(o,q)}catch{}}}
@@ -30,8 +30,10 @@ export class NetRoom{
   async signal(o,d){try{if(d?.type=='offer'){if(this.nop2p)return;const c=this.mk(o);c.ondatachannel=e=>this.wire(o,e.channel);await c.setRemoteDescription(d);await c.setLocalDescription(await c.createAnswer());await this.ice(c);if(c===o.pc)this.sig.send({k:'sig',f:this.id,to:o.id,d:{type:c.localDescription.type,sdp:c.localDescription.sdp}})}else if(d?.type=='answer'&&o.pc?.signalingState=='have-local-offer')await o.pc.setRemoteDescription(d)}catch(e){console.warn('přímé spojení',e)}}
   // --- stejné rozhraní jako místnost na odkazu Claude ---
   async presence(q){Object.assign(this.p,q);const keys=Object.keys(q),only=keys.length==1&&keys[0]=='s',t=JSON.stringify(only?q:this.p);let rest=0;for(const o of this.m.values())if(o.open&&o.ch.readyState=='open'){try{o.ch.send(t)}catch{rest++}}else rest++;
-    if(!only)this.hello();else if(rest&&this.p.s){const n=this.m.size+1,gap=Math.max(85,1000*n*n/48);if(now()-(this.lt||0)>gap){this.lt=now();this.sig.send({k:'s',f:this.id,s:this.p.s})}}}
-  peers(){return[{peer:this.id,presence:this.p,sameTab:true},...[...this.m.values()].map(o=>o.view??=Object.freeze({peer:o.id,presence:o.p,sameTab:false,lag:o.open?0:Math.min(900,(o.slow||200)*1.6)}))]}
+    if(!only)this.hello();else if(rest&&this.p.s){if(now()-(this.lt||0)>this.gap()){this.lt=now();this.sig.send({k:'s',f:this.id,s:this.p.s})}}}
+  peers(){return[{peer:this.id,presence:this.p,sameTab:true},...[...this.m.values()].map(o=>o.view??=Object.freeze({peer:o.id,presence:o.p,sameTab:false,lag:o.open?0:Math.min(900,60+1.4*this.gap())}))]}
+  // rozestup zpráv přes Supabase, aby se celá místnost vešla do bezplatného limitu
+  gap(){const n=this.m.size+1;return Math.max(85,1000*n*n/48)}
   direct(){let a=0;for(const o of this.m.values())if(o.open)a++;return[a,this.m.size]}
   async leave(){this.sig.send({k:'bye',f:this.id});clearInterval(this.iv);this.sig.close();for(const o of this.m.values())o.pc?.close();this.m.clear()}
 }

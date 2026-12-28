@@ -1,8 +1,8 @@
 // Hra více hráčů: místnost s kódem. Každý posílá jen svou polohu a pózu, ostatní si ji plynule dopočítají.
 import * as THREE from 'three';
-import {W,V,LITE,height,normal,clamp,lerp} from'./env.js?v=15';
-import {Skier,FITS,NFIT} from'./skier.js?v=15';
-import {NetRoom} from'./net.js?v=15';
+import {W,V,LITE,height,normal,clamp,lerp} from'./env.js?v=16';
+import {Skier,FITS,NFIT} from'./skier.js?v=16';
+import {NetRoom} from'./net.js?v=16';
 const $=i=>document.getElementById(i),ABC='ABCDEFGHJKLMNPRSTUVXYZ',MAX=8;
 export const TRACKS=[['Z vrcholu: červená, modrá nebo černá',0,0],['Lavina – závodní sjezd',2,3],['Obří slalom',1,0],['Liščí stezka',0,4],['Vlnobití – snowpark',0,5]];
 // ---------- spojení ----------

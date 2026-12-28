@@ -1,7 +1,7 @@
 // Postup hráčem: vločky, úkoly, medaile, výbava, duch nejlepší jízdy a opakovaný záběr
 import * as THREE from 'three';
-import {W,V,clamp,lerp,height,fogU} from'./env.js?v=15';
-import {Skier,SKIS,FITS} from'./skier.js?v=15';
+import {W,V,clamp,lerp,height,fogU} from'./env.js?v=16';
+import {Skier,SKIS,FITS} from'./skier.js?v=16';
 export const MED={free0:[107,119,136],free1:[101,112,128],free2:[120,132,150],gs:[134,148,168],dh:[96,104,118],free3:[96,104,118],free4:[112,124,145],free5:[102,112,130]};
 export const MN=['Zlatá','Stříbrná','Bronzová'],MC=['#e2b012','#9fb0bd','#b9713a'];
 export const medal=(k,t)=>t?MED[k].findIndex(x=>t<=x):-1;

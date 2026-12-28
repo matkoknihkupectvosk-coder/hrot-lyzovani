@@ -50,11 +50,13 @@ function noiseTex(n=512){const r=rng(7),L=[];for(let o=0;o<6;o++){const s=8<<o,a
 function unpack(b){const f=new Int32Array(b,0,PH),d=new Int8Array(b,PH*4,PW*PH),x=new Int16Array(b.slice(PH*4+PW*PH)),o=new Float32Array(PW*PH);let k=0,e=0;for(let j=0;j<PH;j++){let q=f[j],v=0;for(let i=0;i<PW;i++,k++){v+=d[k]==-128?x[e++]:d[k];q+=v;o[k]=q/500}}return o}
 function bytes(t){if(Uint8Array.fromBase64)return Uint8Array.fromBase64(t).buffer;const s=atob(t),n=s.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=s.charCodeAt(i);return a.buffer}
 export async function load(onp){
-  const files=['pistes.bin','play.bin','far.bin','trees.bin','path.json',LITE?'skier_lo.bin':'skier.bin','skier_lo.bin','skier_xs.bin','divak.bin','divak2.bin','skier.json'];let done=0;const tot=files.length+2,tick=x=>{onp(++done/tot);return x};
+  const files=['pistes.bin','play.bin','far.bin','trees.bin','path.json',LITE?'skier_lo.bin':'skier.bin','skier_lo.bin','skier_xs.bin','divak.bin','divak2.bin','skier.json'];let done=0,by=0,top=0;const tot=files.length+2,SUM=LITE?7.8e6:14.6e6,show=()=>onp(top=Math.max(top,.45*done/tot+.55*Math.min(1,by/SUM))),tick=x=>{done++;show();return x};
+  // průběžné stahování, aby se ukazatel hýbal i na pomalém internetu
+  const text=async r=>{if(!r.body?.getReader)return r.text();const R=r.body.getReader(),D=new TextDecoder();let s='';for(;;){const{done:e,value:v}=await R.read();if(e)return s+D.decode();by+=v.length;s+=D.decode(v,{stream:true});show()}};
   // iCloud může soubor na ploše chvíli stahovat, proto se načítání opakuje
   const again=async(f,n=12)=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=n)throw e;await new Promise(r=>setTimeout(r,400+i*250))}};
-  const get=f=>again(()=>fetch('./'+(f.endsWith('.bin')?'data/'+f.slice(0,-3)+'txt':f)+'?v=15').then(async r=>{if(!r.ok)throw Error(f);return f.endsWith('json')?r.json():bytes((await r.text()).trim())})).then(tick);
-  const tl=new THREE.TextureLoader(),tex=f=>again(()=>new Promise((a,b)=>tl.load('./'+f+'?v=15',a,0,()=>b(Error(f))))).then(tick);
+  const get=f=>again(()=>fetch('./'+(f.endsWith('.bin')?'data/'+f.slice(0,-3)+'txt':f)+'?v=16').then(async r=>{if(!r.ok)throw Error(f);return f.endsWith('json')?r.json():bytes((await text(r)).trim())})).then(tick);
+  const tl=new THREE.TextureLoader(),tex=f=>again(()=>new Promise((a,b)=>tl.load('./'+f+'?v=16',a,0,()=>b(Error(f))))).then(tick);
   const [pis,play,far,trees,path,sk,skl,skx,skc,skd,skj,fj,lm]=await Promise.all([...files.map(get),tex(LITE?'far_m.jpg':'far.jpg'),tex('light.png')]);
   Object.assign(W,{pis:new Float32Array(pis),play:unpack(play),far:new Uint16Array(far),trees:new Float32Array(trees),path,sk,skl,skx,skc,skd,J:skj.J,fj,lm,sun:V(...path.sun),noise:noiseTex()});
   fogU.uSun.value.copy(W.sun)}
