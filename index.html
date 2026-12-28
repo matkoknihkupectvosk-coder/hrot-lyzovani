@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>HROT – alpské lyžování</title>
+<meta name="description" content="HROT je realistická 3D lyžařská hra v prohlížeči pro telefon i počítač. Hráč sjíždí šest sjezdovek, skáče, dělá salta a vruty, jezdí závodní sjezd a obří slalom, má mapu s teleportem, medaile, úkoly, výbavu a hru více hráčů v místnosti s kódem. Alpské hory, zasněžené smrky, diváci v cíli.">
+<link rel="icon" href="data:,"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--vw:1vw;--vh:1vh}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#b9cfe6}
+body{font:500 19px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;color:#0d1825;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,select{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #ff4b1f;outline-offset:3px}
+h1{font:italic 900 clamp(84px,calc(var(--vw)*13),190px)/.8 "Barlow Condensed",Impact,sans-serif;margin:0;letter-spacing:-.02em;color:#0d1825}
+#load{position:fixed;inset:0;background:#dfeaf5;display:grid;place-content:center;gap:18px;z-index:9}#load i,.pr{display:block;height:5px;background:#0d182522;overflow:hidden}#lb,#bar{display:block;height:100%;background:#ff4b1f;transform-origin:0 0;transform:scaleX(0)}
+#menu{position:fixed;inset:0;padding:clamp(20px,calc(var(--vw)*4.5),64px);display:flex;flex-direction:column;justify-content:space-between;width:min(560px,100%);overflow:auto;scrollbar-width:none;gap:22px;background:linear-gradient(90deg,#e9f1f9e6 55%,#e9f1f900)}#menu::-webkit-scrollbar{display:none}
+#menu p{margin:14px 0 0;max-width:24em;font-size:21px}
+.go{display:grid;gap:10px}.go button,.b{border:0;text-align:left;padding:14px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:20px;background:#0d1825;color:#fff;font:italic 800 32px/1 "Barlow Condensed",sans-serif;transition:background .15s,transform .15s}.go button:first-child,.b.p{background:#ff4b1f;color:#1a0802}.go button:hover,.b:hover{transform:translateX(6px)}.go small{font:500 18px "Barlow Condensed",sans-serif}
+.opt{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}#fits{display:flex;gap:8px}#fits button{width:44px;height:44px;border:3px solid #ffffffb0;padding:0}#fits button[aria-pressed=true]{border-color:#0d1825}
+select{height:44px;background:#fff;border:0;padding:0 10px}.keys{font-size:18px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;background:#ffffffc4;padding:12px 16px}.keys b{font-weight:600}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 10px #0b1a30b0,0 0 2px #0b1a3080}
+#spd{position:absolute;right:36px;bottom:26px;text-align:right}#sp{font:italic 900 116px/.8 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#al{font-size:20px}
+#tm{position:absolute;left:36px;top:26px}#ti{font:italic 800 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#gates{font-size:22px}
+#pts{position:absolute;right:36px;top:26px;text-align:right}#pt{font:italic 800 54px/1 "Barlow Condensed",sans-serif}
+.pr{position:absolute;left:36px;bottom:34px;width:min(300px,calc(var(--vw)*30));background:#ffffff66}
+#big{position:absolute;inset:0 0 24% 0;display:grid;place-items:center;font:italic 900 220px/1 "Barlow Condensed",sans-serif}
+#toast{position:absolute;left:0;right:0;top:17%;display:grid;justify-items:center;gap:6px;font:italic 800 38px/1.1 "Barlow Condensed",sans-serif}#toast div{animation:t 2.1s both}#toast .bad{color:#ffb39e}@keyframes t{0%{opacity:0;transform:translateY(16px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(var(--vw)*92));background:#f4f8fc;padding:28px;display:grid;gap:12px}.dlg h2{margin:0;font:italic 900 74px/.9 "Barlow Condensed",sans-serif}#rl div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #0d182526}#rl b{font-weight:600}
+#pn{font-size:22px}#map{position:fixed;inset:0}#ms{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}#ms text{font:600 18px "Barlow Condensed","Arial Narrow",sans-serif;fill:#0d1825}.sp{cursor:pointer;outline:0}.sp:hover rect,.sp:focus rect{fill:#ff4b1f}.me{animation:p 1.2s infinite alternate}@keyframes p{to{r:15px}}
+#mside{position:absolute;left:0;top:0;bottom:0;width:min(330px,calc(var(--vw)*24));min-width:270px;background:#f4f8fcf0;padding:32px 26px;display:flex;flex-direction:column;gap:14px}#mside h2{margin:0;font:italic 900 52px/.9 "Barlow Condensed",sans-serif}#mside p{margin:0}#mp{display:grid;gap:6px;overflow:auto}#mp button{border:0;background:#fff;display:flex;gap:14px;align-items:center;padding:8px 12px;text-align:left}#mp button:hover{background:#ffd9cd}#mp i{width:26px;height:26px;border-radius:50%;flex:none}#mp b{display:block;font:italic 800 26px/1 "Barlow Condensed",sans-serif}#mp small{font-size:16px;line-height:1.15;display:block}#mx{margin-top:auto}
+#gd{font:italic 800 30px/1 "Barlow Condensed",sans-serif;min-height:30px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go .race button{background:#0d1825!important;color:#fff!important}.go .two button{background:#fff;color:#0d1825;font-size:25px}#toast .good{color:#b9ffc6}#rm{justify-self:start;padding:3px 14px;color:#1a1204;font:italic 800 26px/1.2 "Barlow Condensed",sans-serif}
+.wide{width:min(900px,calc(var(--vw)*94));max-height:calc(var(--vh)*92);grid-template-rows:auto auto minmax(0,1fr) auto}#tasks.wide{grid-template-rows:auto minmax(0,1fr) auto}.wide p{margin:0}.cols,#sl{overflow:auto}.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px}#tl div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #0d182526}#tl b{font-weight:600;white-space:nowrap}#tl .ok{opacity:.55}
+#ml div{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;align-items:center;padding:9px 0;border-top:1px solid #0d182526}#ml i{width:40px;height:40px;border-radius:50%;grid-row:span 2}#ml span{font:italic 800 25px/1 "Barlow Condensed",sans-serif}#ml small{grid-column:2/4;font-size:17px}
+#sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}#sl button{border:3px solid transparent;background:#fff;display:grid;grid-template-columns:46px 1fr;gap:2px 12px;padding:10px;text-align:left;align-items:center}#sl button.on{border-color:#ff4b1f}#sl button:disabled{opacity:.5;cursor:default}#sl button:not(:disabled):hover{background:#ffd9cd}#sl i{width:46px;height:58px;grid-row:span 2}#sl b{display:block;font:italic 800 23px/1 "Barlow Condensed",sans-serif}#sl small{font-size:16px;line-height:1.15;display:block}#sl em{font-style:normal;font-weight:600}
+#rep{position:fixed;inset:0;pointer-events:none;display:flex;justify-content:space-between;align-items:end;border:solid #0b1018;border-width:calc(var(--vh)*9) 0;padding:0 26px;color:#fff;font:italic 800 28px/1 "Barlow Condensed",sans-serif}#rep span{transform:translateY(calc(calc(var(--vh)*4.5) + 50%))}
+.w700 .cols{grid-template-columns:1fr}
+.w820 #mside{width:100%;bottom:auto;padding:14px}
+.w820 #mside p,.w820 #mside h2{display:none}
+
+.h860 #map h2{font-size:44px}
+.h860 #mp button{padding:5px 12px}
+.h860 #mp small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.h860 #mp b{font-size:20px}
+.h860 h1{font-size:88px}
+.h860 #menu{gap:12px}
+.h860 #menu p{font-size:18px}
+.h860 .go button{padding:11px 18px;font-size:27px}
+
+@media(prefers-reduced-motion:reduce){#toast div,.go button{animation:none;transition:none}}
+/* --- hra více hráčů --- */
+#mp-d{width:min(520px,calc(var(--vw)*94));max-height:calc(var(--vh)*96);overflow:auto}#mp-d h2{font-size:56px}#mp-d p{margin:0}#mpa,#mpb{display:grid;gap:12px}#mp-d label{display:grid;gap:4px}#mp-d input{font:600 24px "Barlow Condensed","Arial Narrow",sans-serif;height:50px;width:100%;min-width:0;border:2px solid #0d1825;background:#fff;color:#0d1825;padding:0 12px;border-radius:0;-webkit-user-select:text;user-select:text}.mpj{display:grid;grid-template-columns:1fr auto;gap:8px}#mpk{letter-spacing:.25em;text-transform:uppercase}#mp-d select{width:100%;height:48px;border:2px solid #0d1825}
+.mpcode{display:grid;grid-template-columns:1fr auto;align-items:center;background:#fff;padding:10px 14px}.mpcode b{font:italic 900 64px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;grid-row:2}.mpcode .b{grid-row:1/3;grid-column:2;font-size:22px}#mpl{margin:0;padding-left:1.4em;font-size:21px}.b:disabled{opacity:.45;cursor:default;transform:none}
+#mph{position:absolute;right:36px;top:112px;display:grid;gap:3px;font-size:20px;min-width:190px}#mph div,#mprs div{display:flex;justify-content:space-between;gap:16px}#mph div{background:#0b1a3059;padding:2px 10px}#mph .me{background:#ff4b1fd9}#mph b,#mprs b{font-weight:600;font-variant-numeric:tabular-nums}#mprs div{padding:6px 10px;border-top:1px solid #0d182526}#mprs .me{background:#ffd9cd}
+.t #mph{right:auto;left:calc(16px + var(--l));top:calc(94px + var(--a));font-size:16px;min-width:150px}.t #gates:not([hidden])~#x{}.t.h520 #res #mprs:not([hidden]){grid-column:1}.t.h520 #res:has(#mprs:not([hidden])) #rl{display:none}.t.h520 #res #mprs{grid-row:1/9;font-size:19px}
+.t.h520 #mp-d{width:min(680px,96%)}.t.h520 #mpb .mpcode{grid-column:1}.t.h520 #mpl{grid-column:2;grid-row:1}.t.h520 #mp-d h2{font-size:32px}.t.h520 .mpcode b{font-size:46px}.t.h520 #mpa{grid-template-columns:1fr 1fr;align-items:end}.t.h520 #mpa label:last-child{grid-column:1/3}
+.mpr .b{width:100%}#mpb{grid-template-columns:1fr 1fr}#mpb>*{grid-column:1/3}#mpf{grid-column:1}#mpx{grid-column:2}#mp-d #mpf,#mp-d #mpx,#mpz{font-size:22px;padding:12px 14px}#res{max-height:calc(var(--vh)*98);overflow:auto}#res:has(#mprs:not([hidden])) #rl{display:none}
+/* --- telefon a tablet --- */
+.t{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--a:env(safe-area-inset-top,0px);overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.t #c,.t .tz,.t .tb,.t .ts,.t #hud{touch-action:none}.tz,.tb,.tt{display:none}.t .play .tz,.t .play .tb,.t .play .tt{display:block}
+.tz{position:absolute;left:0;bottom:0;width:48%;height:72%;pointer-events:auto}.tj{position:absolute;left:calc(112px + var(--l));bottom:calc(-22px + var(--b));top:auto;width:172px;height:172px;transform:translate(-50%,-50%);opacity:.75;transition:opacity .15s;pointer-events:none}.tj:not(.on){transform:translate(-50%,0);bottom:calc(-8px + var(--b))}.tj.on{opacity:1}
+.tj i{position:absolute;left:0;right:0;top:50%;height:60px;transform:translateY(-50%);border-radius:30px;background:#0b1a3059;border:2px solid #ffffffa0}.tj b{position:absolute;left:50%;top:50%;width:60px;height:60px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 2px 8px #0b1a3060}
+.tb{position:absolute;pointer-events:auto;border:2px solid #ffffffb0;border-radius:50%;background:#0b1a3066;color:#fff;padding:0;width:78px;height:78px;text-align:center;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-shadow:none;outline:0}.tb svg{display:block;width:30px;height:30px;margin:0 auto 1px}.t svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.t #ms{stroke:none;stroke-width:1}.tb.on{background:#ff4b1f;border-color:#fff;color:#1a0802}.tb span{display:block;padding:0 4px}
+.tj1{right:calc(20px + var(--r));bottom:calc(20px + var(--b));width:98px;height:98px;background:linear-gradient(0deg,#ff4b1f calc(var(--c,0)*100%),#0b1a3066 0);font-size:21px}.tj1.on{background:linear-gradient(0deg,#ff4b1f calc(20% + var(--c,0)*80%),#0b1a3099 0);color:#fff}.tj1 svg{width:36px;height:36px}
+.tu{right:calc(30px + var(--r));bottom:calc(130px + var(--b))}.td{right:calc(130px + var(--r));bottom:calc(24px + var(--b))}.tl{left:calc(20px + var(--l));bottom:calc(20px + var(--b));width:92px;height:92px}.tr{left:calc(126px + var(--l));bottom:calc(20px + var(--b));width:92px;height:92px}
+.t .play .tl,.t .play .tr{display:none}.t.ar .play .tl,.t.ar .play .tr{display:block}.t.ar .play .tz{display:none}
+.tt{position:absolute;left:50%;top:calc(8px + var(--a));transform:translateX(-50%);white-space:nowrap}.ts{pointer-events:auto;width:48px;height:48px;margin:0 5px;padding:0;border:0;border-radius:50%;background:#0b1a3066;color:#fff}.ts svg{display:block;width:28px;height:28px;margin:auto}
+.fs{height:44px;border:0;background:#0d1825;color:#fff;padding:0 14px}
+.t #tm{left:calc(16px + var(--l));top:calc(10px + var(--a))}.t #pts{right:calc(16px + var(--r));top:calc(10px + var(--a))}.t #ti,.t #pt{font-size:34px}.t #gates,.t #pn{font-size:17px}.t #gd{font-size:22px;min-height:0}.t #pts{font-size:16px}
+.t #spd{right:auto;left:50%;bottom:calc(20px + var(--b));transform:translateX(-50%);text-align:center;font-size:16px}.t #sp{font-size:62px}.t #al{display:none}.t .pr{left:50%;transform:translateX(-50%);bottom:calc(8px + var(--b));width:calc(var(--vw)*24)}
+.t #big{font-size:130px;inset:0 0 30% 0}.t #toast{font-size:26px;top:22%}.t #menu,.t .dlg,.t .dlg *,.t #mp{touch-action:pan-y}.t #menu{padding:calc(16px + var(--a)) 20px calc(16px + var(--b)) calc(20px + var(--l))}.t #menu p{font-size:18px}
+.t .dlg{max-height:calc(calc(var(--vh)*100) - 12px);overflow:auto;padding:18px 20px;gap:9px}.t .dlg h2{font-size:48px}.t .b{padding:12px 16px;font-size:24px}.t .go button{padding:13px 16px;font-size:26px}.t .go .two button{font-size:22px}.t .go .two small{font-size:15px}.t #mside{padding:calc(12px + var(--a)) 14px 12px calc(14px + var(--l))}.t #mside h2{font-size:30px}.t #mp button{min-height:46px}
+.h520.t h1{font-size:64px}
+.h520.t #menu{width:min(540px,66%)}
+.h520.t #menu p{margin-top:6px;font-size:16px}
+.h520.t #mside{min-width:220px}
+.h520.t #mside p{display:none}
+.h520.t #mp small{display:none}
+.h520.t #res{width:min(700px,calc(var(--vw)*96));grid-template-columns:1.15fr 1fr;align-items:center;column-gap:22px}
+.h520.t #res>*{grid-column:2}
+.h520.t #rl{grid-column:1!important;grid-row:1/9;font-size:17px}
+.h520.t #rl div{padding:4px 0}
+.h520.t #tasks h2,.h520.t #shop h2{font-size:34px}
+.h520.t .wide{height:calc(calc(var(--vh)*100) - 12px)}
+
+.w560.t #menu{background:linear-gradient(180deg,#e9f1f9c0,#e9f1f9f0)}
+.w560.t #sp{font-size:50px}
+.w560.t #spd{bottom:calc(250px + var(--b))}
+.w560.t .pr{bottom:calc(238px + var(--b));width:calc(var(--vw)*40)}
+.w560.t #hud .tt{top:calc(58px + var(--a))}
+.w560.t #toast{top:26%;font-size:22px;padding:0 12px;text-align:center}
+.w560.t #ms text{font-size:15px}
+.w560.t .td{right:calc(30px + var(--r));bottom:calc(218px + var(--b))}
+.w560.t #spd{left:calc(20px + var(--l));transform:none;text-align:left;bottom:calc(172px + var(--b))}
+.w560.t .pr{left:calc(20px + var(--l));transform:none;bottom:calc(158px + var(--b))}
+.w560.t #mp{grid-template-columns:1fr 1fr}
+.w560.t #mp small{display:none}
+.w560.t #mside{gap:8px}
+.w560.t #mp button{padding:4px 8px;gap:8px}
+.w560.t #mp b{font-size:19px}
+.w560.t #mside .b{padding:9px 14px;font-size:20px}
+.w560.t .go .two button{font-size:20px;padding:13px 10px}
+
+/* zvětšený obraz a nízký displej */
+.go .big,.b.big{display:flex;align-items:center;justify-content:flex-start;gap:12px;align-items:center;width:100%;background:#1668e3!important;color:#fff!important}.big svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.ts span{display:none}
+#bigh ol{margin:0;padding-left:1.2em;font-size:20px;display:grid;gap:8px}#bigh b{font-weight:600}
+.t.rot{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--a:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}.t.rot #menu,.t.rot .dlg,.t.rot .dlg *,.t.rot #mp{touch-action:pan-x pan-y}
+.t.h520 #spd{left:calc(224px + var(--l));transform:none;text-align:left;bottom:calc(16px + var(--b))}.t.h520 .pr{left:50%;bottom:calc(6px + var(--b))}.t.h520 #pause{width:min(620px,94%);grid-template-columns:1fr 1fr}.t.h520 #pause h2{grid-column:1/3}
+</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script></head><body>
+<canvas id="c"></canvas>
+<div id="load"><h1>HROT</h1><i><b id="lb"></b></i><span id="lt">Rolba upravuje sjezdovku…</span></div>
+<div id="menu" hidden><div><h1>HROT</h1><p>Šest sjezdovek, 600 metrů převýšení, čerstvý manšestr a nikdo, kdo by vás brzdil.</p></div>
+<div class="go"><button id="free">Volná jízda <small id="bf"></small></button><button id="mb">Mapa a teleport <small>6 sjezdovek</small></button><div class="two race"><button id="dh">Sjezd <small id="bd"></small></button><button id="gs">Obří slalom <small id="bg"></small></button></div><div class="two"><button id="bt">Úkoly a medaile</button><button id="bs">Výbava</button></div></div>
+<div class="opt"><div id="fits"></div><select id="d" aria-label="Denní doba"><option value="0">Den</option><option value="1">Západ slunce</option><option value="2">Večer pod světly</option></select><select id="w" aria-label="Počasí"><option value="0">Slunečno</option><option value="1">Sněžení</option></select><select id="q" aria-label="Kvalita"><option value="auto">Kvalita: auto</option><option value="low">Nízká</option><option value="mid">Střední</option><option value="high">Nejvyšší</option></select></div>
+<div class="keys"><b>← → / A D</b><span>zatáčení, ve vzduchu vruty</span><b>↑ / W</b><span>sjezdový postoj, ve vzduchu přední salto</span><b>↓ / S</b><span>brzda, ve vzduchu zadní salto</span><b>Mezerník</b><span>podržet a pustit = výskok</span><b>M · V</b><span>mapa a teleport, opakovaný záběr</span><b>C · R · Esc · N</b><span>kamera, restart, pauza, zvuk</span></div></div>
+<div id="hud" hidden><div id="tm"><div id="ti">0:00,00</div><div id="gd"></div><div id="pn"></div><div id="gates"></div></div><div id="pts"><div id="pt">0</div>bodů</div><div id="spd"><div id="sp">0</div>km/h<div id="al"></div></div><div class="pr"><b id="bar"></b></div><div id="toast"></div><div id="big"></div></div>
+<div id="map" hidden><svg id="ms" role="group" aria-label="Mapa sjezdovek"></svg><div id="mside"><h2>Kam to bude?</h2><p>Klikněte na bod nebo kamkoli na sjezdovku a jste tam.</p><div id="mp"></div><button class="b" id="mx">Zpět</button></div></div>
+<div id="res" class="dlg" hidden><span id="rn"></span><h2 id="rt"></h2><strong id="rm" hidden></strong><div id="rl"></div><button class="b p" id="again">Jet znovu</button><button class="b" id="rv">Opakovaný záběr</button><button class="b" id="tomenu">Hlavní nabídka</button></div>
+<div id="pause" class="dlg" hidden><h2>Pauza</h2><button class="b p" id="go">Pokračovat</button><button class="b" id="pv">Opakovaný záběr</button><button class="b" id="pmap">Mapa a teleport</button><button class="b" id="pm">Hlavní nabídka</button></div>
+<div id="tasks" class="dlg wide" hidden><h2>Úkoly</h2><div class="cols"><div id="ml"></div><div id="tl"></div></div><button class="b p" id="tx">Zpět</button></div>
+<div id="shop" class="dlg wide" hidden><h2>Výbava</h2><p>Máte <b id="fc"></b>. Vločky dostáváte za triky, dojeté jízdy a splněné úkoly.</p><div id="sl"></div><button class="b p" id="sx">Zpět</button></div>
+<div id="rep" hidden><span>Opakovaný záběr</span><span>V = zpět do hry</span></div>
+<script type="module" src="js/main.js?v=15"></script></body></html>
