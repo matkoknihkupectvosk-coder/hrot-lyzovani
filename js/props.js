@@ -1,9 +1,9 @@
 // Lanovka, chata, brány, děla, skály, tyče u trati
 import * as THREE from 'three';
-import {LITE,W,V,std,height,normal,px,hw,pc,pw,near,PIS,NP,tb,rng,lerp,clamp,X0,PW} from'./env.js?v=18';
+import {LITE,W,V,std,height,normal,px,hw,pc,pw,near,PIS,NP,tb,rng,lerp,clamp,X0,PW} from'./env.js?v=19';
 import {mergeVertices} from "three/addons/utils/BufferGeometryUtils.js";
-import {kit,Skier} from'./skier.js?v=18';
-import {crowd} from'./crowd.js?v=18';
+import {kit,Skier} from'./skier.js?v=19';
+import {crowd} from'./crowd.js?v=19';
 const LX=185;
 const mesh=(g,m,sc,p,ry=0)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;if(p)o.position.copy(p);o.rotation.y=ry;sc.add(o);return o};
 export const at=(s,l,i=0)=>{const d=tb(i,s,1),n=Math.sqrt(1+d*d);const x=pc(i,s)+l/n,z=-s+l*d/n;return V(x,height(x,z),z)};

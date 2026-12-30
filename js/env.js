@@ -55,8 +55,8 @@ export async function load(onp){
   const text=async r=>{if(!r.body?.getReader)return r.text();const R=r.body.getReader(),D=new TextDecoder();let s='';for(;;){const{done:e,value:v}=await R.read();if(e)return s+D.decode();by+=v.length;s+=D.decode(v,{stream:true});show()}};
   // iCloud může soubor na ploše chvíli stahovat, proto se načítání opakuje
   const again=async(f,n=12)=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=n)throw e;await new Promise(r=>setTimeout(r,400+i*250))}};
-  const get=f=>again(()=>fetch('./'+(f.endsWith('.bin')?'data/'+f.slice(0,-3)+'txt':f)+'?v=18').then(async r=>{if(!r.ok)throw Error(f);return f.endsWith('json')?r.json():bytes((await text(r)).trim())})).then(tick);
-  const tl=new THREE.TextureLoader(),tex=f=>again(()=>new Promise((a,b)=>tl.load('./'+f+'?v=18',a,0,()=>b(Error(f))))).then(tick);
+  const get=f=>again(()=>fetch('./'+(f.endsWith('.bin')?'data/'+f.slice(0,-3)+'txt':f)+'?v=19').then(async r=>{if(!r.ok)throw Error(f);return f.endsWith('json')?r.json():bytes((await text(r)).trim())})).then(tick);
+  const tl=new THREE.TextureLoader(),tex=f=>again(()=>new Promise((a,b)=>tl.load('./'+f+'?v=19',a,0,()=>b(Error(f))))).then(tick);
   const [pis,play,far,trees,path,sk,skl,skx,skc,skd,skj,fj,lm]=await Promise.all([...files.map(get),tex(LITE?'far_m.jpg':'far.jpg'),tex('light.png')]);
   Object.assign(W,{pis:new Float32Array(pis),play:unpack(play),far:new Uint16Array(far),trees:new Float32Array(trees),path,sk,skl,skx,skc,skd,J:skj.J,fj,lm,sun:V(...path.sun),noise:noiseTex()});
   fogU.uSun.value.copy(W.sun)}

@@ -1,7 +1,7 @@
 // Postup hráčem: vločky, úkoly, medaile, výbava, duch nejlepší jízdy a opakovaný záběr
 import * as THREE from 'three';
-import {W,V,clamp,lerp,height,fogU} from'./env.js?v=18';
-import {Skier,SKIS,FITS} from'./skier.js?v=18';
+import {W,V,clamp,lerp,height,fogU} from'./env.js?v=19';
+import {Skier,SKIS,FITS} from'./skier.js?v=19';
 export const MED={free0:[107,119,136],free1:[101,112,128],free2:[120,132,150],gs:[134,148,168],dh:[96,104,118],free3:[96,104,118],free4:[112,124,145],free5:[102,112,130]};
 export const MN=['Zlatá','Stříbrná','Bronzová'],MC=['#e2b012','#9fb0bd','#b9713a'];
 export const medal=(k,t)=>t?MED[k].findIndex(x=>t<=x):-1;
@@ -24,7 +24,13 @@ export const TASKS=[
  ['tesne','Prosvištěte pětkrát těsně kolem stromu',200,e=>e.near>=5],
  ['brany','Dojeďte slalom bez minuté brány',300,e=>e.fin&&e.race&&!e.pen],
  ['noc','Dojeďte do cíle pod reflektory',150,e=>e.fin&&e.tod==2],
- ['duch','Porazte svého ducha',250,e=>e.beat]];
+ ['duch','Porazte svého ducha',250,e=>e.beat],
+ ['lavina','Utečte lavině až do cíle',500,e=>e.av],
+ ['grab','Držte grab ve vzduchu celou sekundu',200,e=>e.grab>=1],
+ ['kombo4','Dostaňte kombo na ×4',250,e=>e.combo>=4],
+ ['serie','Splňte denní výzvu tři dny po sobě',500,e=>e.day>=3],
+ ['vlocky10','Najděte 10 zlatých vloček',300,e=>e.zv>=10],
+ ['vlocky30','Najděte všech 30 zlatých vloček',1500,e=>e.zv>=30]];
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 export class Prog{
   constructor(store,ui){this.s=store;this.ui=ui;this.fl=store.get('fl',0);this.done=new Set(store.get('done',[]));this.own=new Set(store.get('own',['s0']));this.ski=store.get('ski',0);if(!this.own.has('s'+this.ski))this.ski=0}

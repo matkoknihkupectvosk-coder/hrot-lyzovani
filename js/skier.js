@@ -1,7 +1,7 @@
 // Lyžař: skinovaný model, vázání, lyže, hole, procedurální animace (IK)
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LITE,W,V,std,clamp,lerp} from'./env.js?v=18';
+import {LITE,W,V,std,clamp,lerp} from'./env.js?v=19';
 const B=['hip','chest','head','uaL','faL','haL','uaR','faR','haR','thL','shL','ftL','thR','shR','ftR'];
 const M4=THREE.Matrix4,_m=new M4(),_x=V(),_y=V(),_z=V();
 function basis(d,h,q){_y.copy(d).normalize();_z.copy(h).addScaledVector(_y,-h.dot(_y)).normalize();_x.crossVectors(_y,_z);return q.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
@@ -88,7 +88,7 @@ export class Skier{
     this.g.add(this.mesh);this.mesh.bind(new THREE.Skeleton(bones,inv),new M4());
     this.ski=[0,1].map(()=>{const s=new THREE.Group();for(const[i,g]of skiG.entries()){const m=new THREE.Mesh(g,i?W.kitMat:W.skiMat);m.castShadow=true;m.receiveShadow=true;s.add(m)}this.g.add(s);return s});this.ter=null;
     this.pole=[0,1].map(()=>{const m=new THREE.Mesh(poleG,W.kitMat);m.castShadow=true;this.g.add(m);return m});
-    this.p={crouch:.3,lean:0,twist:0,tuck:0,air:0,brake:0,arms:0,look:0,pitch:0,plL:0,plR:0,flail:0,t:Math.random()*9,walk:0};this.fb=[V(),V()];this.pd=[V(.2,-.6,.7),V(.2,-.6,.7)];this.ph=[0,1].map(()=>({p:V(),q:new THREE.Quaternion()}));this.pose()}
+    this.p={crouch:.3,lean:0,twist:0,tuck:0,air:0,brake:0,arms:0,look:0,pitch:0,plL:0,plR:0,flail:0,grab:0,t:Math.random()*9,walk:0};this.fb=[V(),V()];this.pd=[V(.2,-.6,.7),V(.2,-.6,.7)];this.ph=[0,1].map(()=>({p:V(),q:new THREE.Quaternion()}));this.pose()}
   // stín hráče kreslí lehčí model se stejnou kostrou
   shadowMesh(){const m=new THREE.SkinnedMesh(geoLo,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));m.frustumCulled=false;m.castShadow=true;m.bind(this.mesh.skeleton,new M4());return m}
   skis(i){const k=SKIS[i],m=i?(k.m||(k.m=std({map:skiTop(k.c,k.n),roughness:.24,envMapIntensity:.8},null,'std'))):W.skiMat;for(const s of this.ski){s.children[0].material=m;s.children[0].scale.x=k.w}}
@@ -96,7 +96,7 @@ export class Skier{
   fit(i){const f=FITS[i%FITS.length];['uC1','uC2','uC3','uC4'].forEach((k,n)=>this.cU[k].value.copy(srgb(f[n])))}
   set(n,o,d,h){const b=this.b[n];b.position.copy(o);basis(d,h,b.quaternion).multiply(bind[n][3])}
   pose(){const P=this.p;for(const k of['air','flail','cheer','tuck','brake','plL','plR'])if(Math.abs(P[k])<.004)P[k]=0;const J=W.Jv,L=P.lean,t=P.t,Q=new THREE.Quaternion(),E=THREE.Euler;
-    const cr=clamp(P.crouch+P.tuck*.55,0,1.1),st=lerp(.15,.13,P.tuck)+P.brake*.03+P.air*.03+Math.abs(L)*.05;
+    const gb=P.grab||0,cr=clamp(P.crouch+P.tuck*.55+gb*.75,0,1.1),st=lerp(.15,.13,P.tuck)+P.brake*.03+P.air*.03+Math.abs(L)*.05;
     // pánev
     const hh=lerp(.985,.60,cr),hipU=V(Math.sin(L*.72),Math.cos(L*.72),-(.10+cr*.28)).normalize();
     const pel=V(Math.sin(L)*hh,Math.cos(L)*hh+.045,.02+cr*.17-P.air*.03);
@@ -105,7 +105,7 @@ export class Skier{
     [-1,1].forEach((s,i)=>{const lead=s*L*.16+(P.air?s*.03:0);const e=L*1.02+(P.flail?Math.sin(t*9+i*2)*.4*P.flail:0);
       const q=skiQ[i]=new THREE.Quaternion().setFromEuler(new E(P.air*(.12+.05*Math.sin(t*3+i))+(P.flail?Math.sin(t*7+i*3)*.5*P.flail:0),P.flail?s*.3*P.flail:P.plow?s*P.plow*.32:0,-e,'YXZ'));
       const f=this.fb[i].set(s*st+(P.plow?s*.06*P.plow:0),P.flail*Math.max(0,Math.sin(t*8+i*3))*.25+ (P.air?.02:0)+Math.max(0,s*L)*.0,-lead);
-      anks[i]=V(J.aL.x*s*-1-s*.15,J.aL.y+.045,J.aL.z).applyQuaternion(q).add(f)});
+      if(gb){f.y+=gb*(s>0?.26:.12);f.x-=gb*s*.03;q.multiply(new THREE.Quaternion().setFromEuler(new E(gb*.28,0,gb*s*-.22)))}anks[i]=V(J.aL.x*s*-1-s*.15,J.aL.y+.045,J.aL.z).applyQuaternion(q).add(f)});
     // terén pod každou lyží zvlášť a pérování těla
     if(this.ter&&!P.air)[-1,1].forEach((s,i)=>{const T=this.ter[i];this.fb[i].y+=T.y;skiQ[i].multiply(new THREE.Quaternion().setFromEuler(new E(T.p,0,0)));anks[i]=V(J.aL.x*s*-1-s*.15,J.aL.y+.045,J.aL.z).applyQuaternion(skiQ[i]).add(this.fb[i])});
     pel.y+=(P.sus||0)+(this.ter?(this.ter[0].y+this.ter[1].y)*.32:0);pel.z+=P.susz||0;
@@ -114,7 +114,7 @@ export class Skier{
     const hj=s=>V(s*.10,-.03,0).applyQuaternion(this.b.hip.quaternion).add(pel);
     for(let k=0;k<5;k++){this.set('hip',pel,hipU,chF);let m=0,mi=0;[-1,1].forEach((s,i)=>{const d=hj(s).distanceTo(anks[i])-.815;if(d>m){m=d;mi=i}});if(m<=0)break;pel.addScaledVector(V().subVectors(anks[mi],hj(mi?1:-1)).normalize(),m*1.05)}
     // trup a hlava
-    const pit=.16+cr*.62+P.tuck*.52+P.pitch-(P.sus||0)*.9,cu=V(Math.sin(L*.38)*Math.cos(pit),Math.cos(L*.38)*Math.cos(pit),-Math.sin(pit)).normalize(),cy=P.twist,cF=V(-Math.sin(cy),-.2,-Math.cos(cy));
+    const pit=.16+cr*.62+P.tuck*.52+gb*.42+P.pitch-(P.sus||0)*.9,cu=V(Math.sin(L*.38)*Math.cos(pit),Math.cos(L*.38)*Math.cos(pit),-Math.sin(pit)).normalize(),cy=P.twist,cF=V(-Math.sin(cy),-.2,-Math.cos(cy));
     if(U)cu.lerp(V(0,Math.cos(U.cp),-Math.sin(U.cp)),uw).normalize();
     if(P.twist)cu.applyAxisAngle(V(0,1,0),cy*.6);
     const ch=pel.clone().addScaledVector(hipU,.14).addScaledVector(cu,.20);this.set('chest',ch,cu,cF);const cq=this.b.chest.quaternion,cw=v=>v.sub(J.chest).applyQuaternion(cq).add(ch);
@@ -124,7 +124,7 @@ export class Skier{
       const o=V(s*lerp(.24,-.09,P.tuck),lerp(-.30,-.15,P.tuck)-pl*.10+Math.sin(t*1.7+i)*.008+bal*.12,lerp(-.36,-.44,P.tuck)-pl*.08);
       if(P.air){o.lerp(V(s*(.40+.05*Math.sin(t*5+i)),-.10+.06*Math.sin(t*4+i*2),-.22),P.air*.8)}
       if(P.flail)o.lerp(V(s*.4,Math.sin(t*9+i*2)*.35,Math.cos(t*8+i)*.35),P.flail);if(P.cheer)o.lerp(V(s*.16,.44+.05*Math.sin(t*9+i),-.1),P.cheer);
-      o.applyAxisAngle(V(0,1,0),cy);const w=sh.clone().add(o);if(U)w.lerp(U.h[i],uw);else w.y=Math.max(w.y,.34);const a=.293,b=.263;let d=V().subVectors(w,sh),l=d.length();if(l>.545){d.multiplyScalar(.545/l);l=.545;w.copy(sh).add(d)}
+      o.applyAxisAngle(V(0,1,0),cy);const w=sh.clone().add(o);if(gb&&s>0)w.lerp(V(.13,.10,-.02).applyQuaternion(skiQ[1]).add(this.fb[1]),gb);else if(gb)w.lerp(sh.clone().add(V(-.46,.22,.05)),gb);if(U)w.lerp(U.h[i],uw);else if(gb<.05)w.y=Math.max(w.y,.34);const a=.293,b=.263;let d=V().subVectors(w,sh),l=d.length();if(l>.545){d.multiplyScalar(.545/l);l=.545;w.copy(sh).add(d)}
       d.normalize();const c=clamp((a*a+l*l-b*b)/(2*a*l),-1,1),hint=V(s*.75,-.65,.35).applyAxisAngle(V(0,1,0),cy);hint.addScaledVector(d,-hint.dot(d)).normalize();
       const e=sh.clone().addScaledVector(d,a*c).addScaledVector(hint,a*Math.sqrt(1-c*c));
       const pd=V(s*.30,-.60,.74).lerp(V(s*.24,.02,1),P.tuck).lerp(V(s*.16,-1,-.10),pl).lerp(V(s*.35,-.5,.8),P.air*.6);if(P.cheer)pd.lerp(V(s*.3,1,.2),P.cheer);if(P.flail>.02)pd.lerp(V(s*(.5+.4*Math.sin(t*5)),-.35+.5*Math.sin(t*6+i),.6),Math.min(1,P.flail*1.4));pd.applyAxisAngle(V(0,1,0),cy*.45).normalize();
